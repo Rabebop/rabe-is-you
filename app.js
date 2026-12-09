@@ -12,6 +12,8 @@ const dialog = $('#info-dialog'), content = $('#dialog-content');
 const undoButton = $('#undo'), controls = $('.controls'), dpad = $('.dpad');
 const T = 24, SWIPE = 22;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)').matches;
+// Some filtering apps (AdGuard with HTTPS filtering) strip <link rel="manifest"> from the HTML: put it back.
+if (!document.querySelector('link[rel="manifest"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: './manifest.webmanifest' }));
 // Browser bars: Android Chrome can go full screen from a tap; iPhone Safari cannot, so it gets a tip for the Home screen.
 const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
