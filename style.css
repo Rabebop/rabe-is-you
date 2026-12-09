@@ -1,0 +1,152 @@
+@font-face{font-family:'Jersey 25';src:url('./assets/fonts/Jersey25-Regular.ttf') format('truetype');font-display:swap}
+:root{
+ color-scheme:dark;background:#080808;color:#ffffff;
+ font-family:'Jersey 25',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --px:3px;                 /* one "pixel" of the interface */
+ --bg:#080808;--panel:#111118;--line:#c3c3c3;--grey:#a6a2ac;--dim:#47454d;
+ --pink:#eb91ca;--yellow:#ede285;--blue:#83c8e5;--green:#a5b13f;--brown:#c29e46;--red:#e5533b;
+ /* stepped corners: the same cut is reused by panels and buttons */
+ --cut:polygon(0 var(--px),var(--px) var(--px),var(--px) 0,calc(100% - var(--px)) 0,calc(100% - var(--px)) var(--px),100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,var(--px) calc(100% - var(--px)),0 calc(100% - var(--px)));
+}
+*{box-sizing:border-box}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg)}
+a{color:var(--pink)}
+p{margin:0}
+
+/* A pixel frame: a light ring with stepped corners around a dark face. */
+.panel{position:relative;isolation:isolate;background:var(--line);clip-path:var(--cut);border:0;color:#fff}
+.panel::before{content:'';position:absolute;inset:var(--px);background:var(--panel);clip-path:var(--cut);z-index:-1}
+
+/* Buttons are chunky tiles: ring, face and a lip underneath that sinks when pressed. */
+.btn{--ring:var(--line);--face:#1b1b24;--ink:#ffffff;position:relative;isolation:isolate;font:inherit;font-size:26px;line-height:1;letter-spacing:.04em;color:var(--ink);background:var(--ring);border:0;border-radius:0;clip-path:var(--cut);min-height:48px;padding:6px 14px calc(6px + var(--px));cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn::before{content:'';position:absolute;inset:var(--px) var(--px) calc(var(--px)*2);background:var(--face);clip-path:var(--cut);z-index:-1}
+.btn:active:not(:disabled),.btn.pressed{transform:translateY(var(--px))}
+.btn:active:not(:disabled)::before,.btn.pressed::before{inset:var(--px)}
+.btn:focus-visible{outline:0;--ring:var(--yellow)}
+.btn:disabled{cursor:default;--ring:var(--dim);--ink:#6d6a75}
+.btn.primary{--ring:#f6c3e2;--face:var(--pink);--ink:#2a0f20}
+.btn.gold{--ring:#f7f0b5;--face:var(--yellow);--ink:#2b2707}
+.btn.small{min-height:40px;width:40px;padding:0 0 var(--px);font-size:26px;flex-shrink:0}
+.glyph{font-family:system-ui,sans-serif;font-size:.8em;line-height:1}
+
+.game-shell{height:100vh;height:100dvh;display:grid;grid-template-areas:"hud" "board" "ctrl";grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hud,.controls{width:calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));max-width:560px;justify-self:center}
+
+/* Status box: where you are, how you are doing, and what the game has to say. */
+.hud{grid-area:hud;padding:8px 10px 8px 12px}
+.hud-top{display:flex;align-items:center;gap:10px}
+.room{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:26px;line-height:1;letter-spacing:.05em;white-space:nowrap;overflow:hidden}
+.chip{background:var(--pink);color:#2a0f20;padding:2px 7px 3px;clip-path:var(--cut);font-size:22px}
+.counters{display:flex;align-items:center;gap:10px;font-size:24px;line-height:1;color:var(--grey);white-space:nowrap}
+.moves{display:flex;align-items:baseline;gap:5px}.moves small{font-size:15px;letter-spacing:.08em;color:#7d7986}
+#clock{color:var(--grey)}#clock:empty{display:none}#clock.open{color:var(--yellow)}
+.message{font-size:21px;line-height:22px;height:52px;margin-top:6px;padding-top:5px;border-top:var(--px) dotted var(--dim);display:flex;align-items:center;color:#e9e6ee;overflow:hidden}
+.message.alert{color:var(--yellow)}
+
+.board-space{grid-area:board;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;touch-action:none;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);cursor:grab}
+.board-space:active{cursor:grabbing}
+canvas{display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+
+.controls{grid-area:ctrl;display:flex;align-items:stretch;gap:8px}
+.controls>.btn{flex:1;min-height:54px}
+.controls>.btn.undo{flex:1.6}
+.dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:3px;flex-shrink:0;touch-action:none}
+.dpad[hidden]{display:none}
+.dpad .btn{min-height:0;padding:0 0 var(--px);font-size:18px;touch-action:none;font-family:system-ui,sans-serif}
+.up{grid-area:1/2}.left{grid-area:2/1}.right{grid-area:2/3}.down{grid-area:2/2}
+.controls.with-dpad{align-items:center}
+.controls.with-dpad>.btn{font-size:21px;padding-left:6px;padding-right:6px}
+.controls.with-dpad .glyph{display:none}
+
+/* Phone in landscape: status on the left, board in the middle, buttons on the right. */
+@media (orientation:landscape) and (max-height:560px){
+ .game-shell{grid-template-areas:"hud board ctrl";grid-template-columns:minmax(150px,220px) minmax(0,1fr) minmax(130px,190px);grid-template-rows:minmax(0,1fr);padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .hud,.controls{width:100%}
+ .hud{align-self:start}
+ .hud-top{flex-wrap:wrap}
+ .room{flex:1 1 100%;order:1}.counters{order:2;flex:1}.hud .btn.small{order:3}
+ .message{height:auto;min-height:66px;align-items:flex-start}
+ .controls{flex-direction:column;justify-content:center}
+ .controls>.btn,.controls>.btn.undo{flex:0 0 auto}
+ .controls.with-dpad .dpad{order:-1;align-self:center;margin-bottom:6px}
+}
+
+dialog.panel{padding:20px 18px 18px;width:min(92vw,440px);max-height:88dvh;overflow:hidden;font-size:21px;line-height:1.2;letter-spacing:.02em}
+dialog.panel[open]{display:flex;flex-direction:column}
+#dialog-content{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding-right:10px;margin-right:-6px}
+dialog::backdrop{background:#080808e0}
+.dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+h2{font-size:36px;font-weight:400;line-height:1;letter-spacing:.04em;margin:4px 0 0;color:var(--yellow)}
+dialog p{margin:10px 0}
+dialog ol,dialog ul{margin:10px 0;padding-left:26px}
+dialog li{margin:7px 0}
+dialog .btn{width:100%;margin-top:10px;font-size:25px;min-height:50px}
+dialog .dialog-head .btn{width:40px;margin:0}
+.rule-list{list-style:none;padding:0!important;margin:6px 0 4px;display:flex;flex-wrap:wrap;gap:6px}
+.rule-list li{margin:0;padding:3px 9px 4px;background:#23232e;clip-path:var(--cut);color:var(--yellow);font-size:22px;letter-spacing:.06em}
+.menu-label{font-size:19px;color:var(--grey);letter-spacing:.08em;margin:6px 0 0}
+.help-title{display:block;width:160px;height:auto;image-rendering:pixelated;margin:0 0 10px}
+.muted{color:var(--grey);font-size:18px}
+.big{font-size:27px;line-height:1.1}
+/* Rule words inside the help text wear their tile colour. */
+.w{padding:0 5px 1px;clip-path:var(--cut);color:#101014;letter-spacing:.05em;white-space:nowrap}
+.w.you{background:var(--pink)}.w.win{background:var(--yellow)}.w.stop{background:var(--green)}.w.push{background:var(--brown)}.w.sink{background:var(--blue)}.w.is{background:#fff}.w.noun{background:#23232e;color:#fff}
+
+/* Title and ending: full screens above the board. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.screen{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));transition:opacity .25s}
+.screen[hidden]{display:none}
+.screen.leaving{opacity:0}
+.screen-body{width:min(100%,420px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.screen canvas{margin-bottom:2px}
+.screen .btn{width:100%}
+.btn.large{font-size:38px;min-height:68px;letter-spacing:.08em}
+.byline{font-size:26px;letter-spacing:.06em;color:var(--grey)}
+.byline span{color:var(--pink)}
+.tagline{font-size:25px;line-height:1.1;letter-spacing:.02em}
+.howto{list-style:none;margin:6px 0 8px;padding:0;width:100%;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:21px;line-height:1.1}
+.howto li{display:flex;align-items:center;gap:10px}
+.howto b{font-weight:400;color:var(--yellow);letter-spacing:.05em}
+.num{flex-shrink:0;width:30px;height:30px;display:grid;place-items:center;background:#23232e;clip-path:var(--cut);color:var(--grey);font-size:22px;padding-bottom:2px}
+/* Splash first: only the title. Then the title makes room and the menu rises in. */
+.who{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.who-title{font-size:24px;letter-spacing:.06em;color:var(--yellow)}
+.who-row{display:flex;gap:10px;width:100%}
+/* Two character cards: the chosen one is lit and walks on the spot, the other waits in the dark. */
+.pick{flex:1 1 0;min-width:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:10px 8px calc(12px + var(--px));--ink:var(--grey);--face:#14141b}
+.pick canvas{width:72px;height:72px;opacity:.4;transition:opacity .2s,transform .2s;transform:scale(.85)}
+.pick-name{font-size:28px;letter-spacing:.08em}
+.pick-note{font-size:17px;line-height:1.05;letter-spacing:.02em;color:#7d7986}
+.pick i{font-style:normal;color:inherit;opacity:.85}
+.pick[aria-checked=true]{--ring:var(--yellow);--face:#262634;--ink:#fff}
+.pick[aria-checked=true] canvas{opacity:1;transform:none}
+.pick[aria-checked=true] .pick-note{color:#d7d3de}
+.pick[aria-checked=true] .pick-name::before{content:'▸ ';color:var(--yellow)}
+#intro:not(.ready) .after{display:none}
+#intro:not(.ready){cursor:pointer}
+.ready .after{animation:rise .45s both;animation-delay:calc(var(--i,0)*80ms + 180ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#intro-art{will-change:transform}
+.ticket{width:100%;padding:16px 16px 18px}
+.ticket-title{font-size:27px;letter-spacing:.06em;color:var(--pink);padding-bottom:10px;border-bottom:var(--px) dotted var(--dim)}
+.ticket dl{margin:12px 0 0;display:flex;flex-direction:column;gap:10px}
+.ticket dt{font-size:17px;letter-spacing:.1em;color:var(--grey)}
+.ticket dd{margin:0;font-size:29px;line-height:1;color:var(--yellow);letter-spacing:.03em}
+.note{font-size:18px;color:var(--grey);margin-top:3px}
+.score{font-size:30px;letter-spacing:.06em;color:#fff}
+.story{font-size:20px;letter-spacing:.05em;color:var(--blue);margin-top:-8px}
+#finale .screen-body{gap:11px}
+.screen a.btn{text-decoration:none}
+.link{font:inherit;color:var(--pink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ticket .btn{margin-top:14px;text-decoration:none}
+.ticket .btn[hidden]{display:none}
+/* Sharing is offered, not pushed: a quiet line under the buttons. */
+.share-link{font-size:18px;letter-spacing:.04em;color:var(--grey);text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:4px;padding:6px 10px}
+.share-link:hover,.share-link:focus-visible{color:#fff;outline:0}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* The way home: the whole street sways a little. */
+@keyframes sway{0%,100%{transform:scale(.96) rotate(-1.3deg) translateX(-.8%)}50%{transform:scale(.96) rotate(1.3deg) translateX(.8%)}}
+@media (prefers-reduced-motion:no-preference){.board-space.drunk canvas{animation:sway 5.5s ease-in-out infinite}}

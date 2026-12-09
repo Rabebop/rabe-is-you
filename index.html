@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="RABE IS YOU. Un piccolo rompicapo per arrivare all’aperitivo.">
+  <title>RABE IS YOU</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./assets/fonts/Jersey25-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="panel hud">
+      <div class="hud-top">
+        <p class="room"><span class="chip" id="room-step">1/3</span><span id="room-name">L’UFFICIO</span></p>
+        <p class="counters"><span id="clock"></span><span class="moves"><small>MOSSE</small><span id="moves">0</span></span></p>
+        <button class="btn small" id="help" aria-label="Come si gioca">?</button>
+      </div>
+      <p class="message" id="message" role="status" aria-live="polite">Caricamento…</p>
+    </header>
+    <section class="board-space" aria-label="Area di gioco: scorri per muovere, tocca una tessera per leggerla">
+      <canvas id="board" role="img" aria-label="Griglia di gioco."></canvas>
+    </section>
+    <footer class="controls">
+      <button class="btn undo" id="undo" disabled><span class="glyph" aria-hidden="true">↶</span>ANNULLA</button>
+      <div class="dpad" role="group" aria-label="Movimento" hidden>
+        <button data-dir="up" class="btn up" aria-label="Muovi in alto"><span aria-hidden="true">▲</span></button>
+        <button data-dir="left" class="btn left" aria-label="Muovi a sinistra"><span aria-hidden="true">◀</span></button>
+        <button data-dir="right" class="btn right" aria-label="Muovi a destra"><span aria-hidden="true">▶</span></button>
+        <button data-dir="down" class="btn down" aria-label="Muovi in basso"><span aria-hidden="true">▼</span></button>
+      </div>
+      <button class="btn" id="menu"><span class="glyph" aria-hidden="true">≡</span>MENU</button>
+    </footer>
+  </main>
+  <section class="screen" id="intro" aria-labelledby="intro-title">
+    <div class="screen-body">
+      <h1 id="intro-title" class="sr-only">RABE IS YOU</h1>
+      <canvas id="intro-art" width="120" height="36" role="img" aria-label="Rabe spinge la parola YOU: nasce la regola RABE IS YOU."></canvas>
+      <p class="byline after" style="--i:0">by <span>RABEBOP</span></p>
+      <p class="tagline after" style="--i:1">Sono le 17:59.<br>Fra te e lo spritz: il capo, il portinaio e un bar ancora chiuso.</p>
+      <ol class="howto after" style="--i:2">
+        <li><span class="num">1</span><span><b id="howto-move">SCORRI</b> <span id="howto-move-rest">il dito: Rabe si muove. Rabe sei tu.</span></span></li>
+        <li><span class="num">2</span><span><b>SPINGI</b> le parole. Tre in fila fanno una regola.</span></li>
+        <li><span class="num">3</span><span><b>TOCCA</b> chi è <span class="w win">WIN</span>. Di solito si beve.</span></li>
+      </ol>
+      <div class="who after" style="--i:3">
+        <p class="who-title" id="who-title">CHE RABE SEI?</p>
+        <div class="who-row" role="radiogroup" aria-labelledby="who-title">
+          <button class="btn pick" role="radio" aria-checked="true" tabindex="0" data-skin="rapa">
+            <canvas width="24" height="24" aria-hidden="true"></canvas>
+            <span class="pick-name">RAPA</span>
+            <span class="pick-note"><i>rabe</i>, in inglese</span>
+          </button>
+          <button class="btn pick" role="radio" aria-checked="false" tabindex="-1" data-skin="corvo">
+            <canvas width="24" height="24" aria-hidden="true"></canvas>
+            <span class="pick-name">CORVO</span>
+            <span class="pick-note"><i>Rabe</i>, in tedesco</span>
+          </button>
+        </div>
+      </div>
+      <button class="btn primary large after" style="--i:4" id="start">GIOCA</button>
+      <button class="btn after" style="--i:5" id="intro-help">COME SI GIOCA</button>
+    </div>
+  </section>
+  <section class="screen" id="finale" aria-labelledby="finale-title" hidden>
+    <div class="screen-body">
+      <h2 id="finale-title" class="sr-only">APE IS WIN</h2>
+      <canvas id="finale-art" width="120" height="82" role="img" aria-label="L’aperitivo, sopra la regola APE IS WIN."></canvas>
+      <p class="tagline">Fuori dall’ufficio,<br>dentro l’aperitivo.</p>
+      <div class="panel ticket">
+        <p class="ticket-title">CI SI VEDE ALL’APE</p>
+        <dl>
+          <div><dt>QUANDO</dt><dd id="finale-when">ALLE 18:00</dd><p class="note" id="finale-when-note">L’orologio l’hai sistemato tu.</p></div>
+          <div><dt>DOVE</dt><dd id="finale-where">NEI PEGGIORI BAR DI CARACAS</dd><p class="note" id="finale-where-note">O in uno che non ci ha ancora cacciati.</p></div>
+        </dl>
+        <a class="btn gold" id="finale-map" target="_blank" rel="noopener" hidden>APRI LA MAPPA</a>
+      </div>
+      <p class="score" id="finale-score"></p>
+      <p class="story" id="finale-story"></p>
+      <button class="btn primary" id="bonus">LIVELLO BONUS: IL RIENTRO</button>
+      <button class="btn" id="again">GIOCA ANCORA</button>
+      <a class="share-link" id="share" target="_blank" rel="noopener">sfida gli amici su WhatsApp</a>
+    </div>
+  </section>
+  <section class="screen" id="night" aria-labelledby="night-title" hidden>
+    <div class="screen-body">
+      <h2 id="night-title" class="sr-only">BED IS WIN</h2>
+      <canvas id="night-art" width="120" height="82" role="img" aria-label="Un letto e una scimmia, sopra la regola BED IS WIN."></canvas>
+      <p class="tagline">A letto.<br>Quello del vicino.</p>
+      <p class="story">CHIAVI NEL TOMBINO · SCIMMIA · GRONDAIA</p>
+      <p class="score" id="night-score"></p>
+      <button class="btn primary" id="night-again">RICOMINCIA DA CAPO</button>
+      <a class="share-link" id="night-share" target="_blank" rel="noopener">sfida gli amici su WhatsApp</a>
+    </div>
+  </section>
+  <dialog id="info-dialog" class="panel">
+    <div class="dialog-head"><h2 id="dialog-title">Come si gioca</h2><button class="btn small" id="close-dialog" aria-label="Chiudi">×</button></div>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>
