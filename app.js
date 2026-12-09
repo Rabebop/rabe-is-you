@@ -316,7 +316,13 @@ function showIntro() {
 function startGame() {
   if (intro.hidden || intro.classList.contains('leaving')) return;
   intro.classList.add('leaving'); goFullscreen();
-  setTimeout(() => { intro.hidden = true; intro.classList.remove('leaving'); startedAt = performance.now(); say(firstHint); fitBoard(); }, reduced.matches ? 0 : 260);
+  setTimeout(() => {
+    intro.hidden = true; intro.classList.remove('leaving');
+    // Back from the title screen: the time spent there does not count.
+    if (pausedAt) { const away = performance.now() - pausedAt; startedAt += away; bonusAt += away; pausedAt = 0; $('#start').textContent = 'GIOCA'; }
+    else { startedAt = performance.now(); say(firstHint); }
+    fitBoard();
+  }, reduced.matches ? 0 : 260);
 }
 function showFinale() {
   const total = campaign.previous.slice(0, MAIN - 1).reduce((sum, game) => sum + game.state.moves, 0) + campaign.game.state.moves;
@@ -366,7 +372,10 @@ let shareText = '', finaleMessage = '', nightMessage = '';
 function openWhatsApp(text) { const url = whatsapp(text), tab = window.open(url, '_blank'); if (tab) tab.opener = null; else location.href = url; }
 $('#sfida').addEventListener('click', () => openWhatsApp(finaleMessage));
 $('#night-sfida').addEventListener('click', () => openWhatsApp(nightMessage));
-function backToTitle() { finale.hidden = night.hidden = true; restartAll(); showIntro(); }
+function backToTitle() { finale.hidden = night.hidden = true; pausedAt = 0; $('#start').textContent = 'GIOCA'; restartAll(); showIntro(); }
+// From the in-game MENU: the title screen over the game in progress; GIOCA becomes CONTINUA and resumes it.
+let pausedAt = 0;
+function toTitle() { if (dialog.open) dialog.close(); stopRepeat(); swipe = null; pausedAt = performance.now(); $('#start').textContent = 'CONTINUA'; showIntro(); skipSplash(); }
 // The bonus room starts from the bar: going back from it would undo the evening.
 function startBonus() {
   finale.hidden = true; campaign.advance(); campaign.previous = []; bonusAt = performance.now(); enterRoom();
@@ -412,7 +421,8 @@ function readPreference() { try { return localStorage.getItem('rabe-dpad') === '
 function showDpad(on, save = true) { dpad.hidden = !on; controls.classList.toggle('with-dpad', on); if (save) { try { localStorage.setItem('rabe-dpad', on ? '1' : '0'); } catch {} } requestAnimationFrame(fitBoard); }
 function openMenu() {
   const rules = inspect(campaign.game.state).rules.map(r => `<li>${r.text}</li>`).join('') || '<li>Nessuna regola attiva</li>';
-  showDialog('MENU', `<p class="menu-label">REGOLE ATTIVE</p><ul class="rule-list">${rules}</ul><button class="btn" id="menu-hint">UN INDIZIO</button><button class="btn" id="reset-room">RICOMINCIA LA STANZA</button>${campaign.index ? '<button class="btn" id="reset-all">RIPARTI DALL’UFFICIO</button>' : ''}<button class="btn" id="toggle-dpad" aria-pressed="${!dpad.hidden}">FRECCE SULLO SCHERMO: ${dpad.hidden ? 'NO' : 'SÌ'}</button><button class="btn" id="toggle-skin">PERSONAGGIO: ${skin.toUpperCase()}</button><button class="btn" id="menu-help">COME SI GIOCA</button>`);
+  showDialog('MENU', `<p class="menu-label">REGOLE ATTIVE</p><ul class="rule-list">${rules}</ul><button class="btn" id="menu-hint">UN INDIZIO</button><button class="btn" id="reset-room">RICOMINCIA LA STANZA</button>${campaign.index ? '<button class="btn" id="reset-all">RIPARTI DALL’UFFICIO</button>' : ''}<button class="btn" id="toggle-dpad" aria-pressed="${!dpad.hidden}">FRECCE SULLO SCHERMO: ${dpad.hidden ? 'NO' : 'SÌ'}</button><button class="btn" id="toggle-skin">PERSONAGGIO: ${skin.toUpperCase()}</button><button class="btn" id="menu-help">COME SI GIOCA</button><button class="btn" id="to-title">MENU PRINCIPALE</button>`);
+  $('#to-title').addEventListener('click', toTitle);
   $('#toggle-skin').addEventListener('click', e => { const all = Object.keys(skins); setSkin(all[(all.indexOf(skin) + 1) % all.length]); e.currentTarget.textContent = `PERSONAGGIO: ${skin.toUpperCase()}`; });
   $('#menu-hint').addEventListener('click', hint);
   $('#reset-room').addEventListener('click', resetRoom);
