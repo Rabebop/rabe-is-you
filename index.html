@@ -6,7 +6,13 @@
   <meta name="theme-color" content="#080808">
   <meta name="description" content="RABE IS YOU. Un piccolo rompicapo per arrivare all’aperitivo.">
   <title>RABE IS YOU</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="./assets/icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RABE IS YOU">
   <link rel="preload" href="./assets/fonts/Jersey25-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -63,6 +69,7 @@
       </div>
       <button class="btn primary large after" style="--i:4" id="start">GIOCA</button>
       <button class="btn after" style="--i:5" id="intro-help">COME SI GIOCA</button>
+      <p class="home-tip after" style="--i:6" id="home-tip" hidden>A tutto schermo: tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>.</p>
     </div>
   </section>
   <section class="screen" id="finale" aria-labelledby="finale-title" hidden>
@@ -82,7 +89,7 @@
       <p class="story" id="finale-story"></p>
       <button class="btn primary" id="bonus">LIVELLO BONUS: IL RIENTRO</button>
       <button class="btn" id="again">GIOCA ANCORA</button>
-      <a class="share-link" id="share" target="_blank" rel="noopener">sfida gli amici su WhatsApp</a>
+      <button type="button" class="sfida" id="sfida">sfida gli amici su WhatsApp</button>
     </div>
   </section>
   <section class="screen" id="night" aria-labelledby="night-title" hidden>
@@ -93,7 +100,7 @@
       <p class="story">CHIAVI NEL TOMBINO · SCIMMIA · GRONDAIA</p>
       <p class="score" id="night-score"></p>
       <button class="btn primary" id="night-again">RICOMINCIA DA CAPO</button>
-      <a class="share-link" id="night-share" target="_blank" rel="noopener">sfida gli amici su WhatsApp</a>
+      <button type="button" class="sfida" id="night-sfida">sfida gli amici su WhatsApp</button>
     </div>
   </section>
   <dialog id="info-dialog" class="panel">

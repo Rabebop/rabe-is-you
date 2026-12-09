@@ -12,6 +12,14 @@ const dialog = $('#info-dialog'), content = $('#dialog-content');
 const undoButton = $('#undo'), controls = $('.controls'), dpad = $('.dpad');
 const T = 24, SWIPE = 22;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)').matches;
+// Browser bars: Android Chrome can go full screen from a tap; iPhone Safari cannot, so it gets a tip for the Home screen.
+const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function goFullscreen() {
+  const root = document.documentElement;
+  if (installed || !touch || document.fullscreenElement || !document.fullscreenEnabled || !root.requestFullscreen) return;
+  root.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('portrait')).catch(() => {});
+}
 const firstHint = touch ? 'Scorri il dito per muovere Rabe. Tocca una parola per leggerla.' : 'Frecce o WASD per muovere Rabe. Z annulla, M apre il menu.';
 
 const colours = ['#242424','#15181f','#421910','#682e4c','#682e4c','#303824','#503f24','#737373','#293141','#82261c','#8e5e9c','#d9396a','#4b5c1c','#90673e','#c3c3c3','#3e7688','#e5533b','#4e5a94','#eb91ca','#5c8339','#c29e46','#ffffff','#5f9dd1','#e49950','#9183d7','#80003b','#a5b13f','#362e22','#080808','#83c8e5','#ede285','#80003b','#80003b','#80003b','#0b0b0e'];
@@ -305,7 +313,7 @@ function showIntro() {
 }
 function startGame() {
   if (intro.hidden || intro.classList.contains('leaving')) return;
-  intro.classList.add('leaving');
+  intro.classList.add('leaving'); goFullscreen();
   setTimeout(() => { intro.hidden = true; intro.classList.remove('leaving'); startedAt = performance.now(); say(firstHint); fitBoard(); }, reduced.matches ? 0 : 260);
 }
 function showFinale() {
@@ -321,7 +329,7 @@ function showFinale() {
   $('#finale-story').textContent = story.short; $('#finale-story').hidden = !story.short;
   const link = location.origin + location.pathname;
   shareText = `RABE IS YOU 🍹\nUscito dall’ufficio e arrivato all’ape in ${total} mosse e ${time}.${story.long ? '\n' + story.long : ''}`;
-  $('#share').href = whatsapp(shareText);
+  finaleMessage = shareText;
   const shades = [colours[18], colours[30], colours[29], colours[26], colours[21], colours[23]], now = performance.now();
   confetti = Array.from({ length: 30 }, (_, i) => ({ x: (i * 37) % finaleArt.width, y: (i * 53) % finaleArt.height, speed: 12 + (i * 7) % 20, phase: i, color: shades[i % shades.length], start: now }));
   finale.hidden = false; finale.scrollTop = 0; fitArt(finaleArt);
@@ -350,7 +358,12 @@ function storyOf() {
   return { short: short.join(' · '), long: long.join(' ') };
 }
 const whatsapp = text => 'https://wa.me/?text=' + encodeURIComponent(`${text}\nProva a fare di meglio: ${location.origin + location.pathname}`);
-let shareText = '';
+let shareText = '', finaleMessage = '', nightMessage = '';
+// Buttons, not links: ad blockers hide every <a href="https://wa.me/?text=…"> as a "social share" widget.
+// window.open returns null with 'noopener', so the opener is cut by hand; a blocked pop-up falls back to this tab.
+function openWhatsApp(text) { const url = whatsapp(text), tab = window.open(url, '_blank'); if (tab) tab.opener = null; else location.href = url; }
+$('#sfida').addEventListener('click', () => openWhatsApp(finaleMessage));
+$('#night-sfida').addEventListener('click', () => openWhatsApp(nightMessage));
 function backToTitle() { finale.hidden = night.hidden = true; restartAll(); showIntro(); }
 // The bonus room starts from the bar: going back from it would undo the evening.
 function startBonus() {
@@ -359,7 +372,7 @@ function startBonus() {
 function showNight() {
   const seconds = Math.max(1, Math.round((performance.now() - bonusAt) / 1000)), time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   $('#night-score').textContent = `${campaign.game.state.moves} MOSSE · ${time}`;
-  $('#night-share').href = whatsapp(`${shareText}\nPoi il rientro, in ${campaign.game.state.moves} mosse: chiavi nel tombino, su per la grondaia da scimmia, a letto dal vicino.`);
+  nightMessage = (`${shareText}\nPoi il rientro, in ${campaign.game.state.moves} mosse: chiavi nel tombino, su per la grondaia da scimmia, a letto dal vicino.`);
   night.hidden = false; night.scrollTop = 0; fitArt(nightArt);
 }
 function paintNight(now, frame) {
@@ -503,6 +516,7 @@ new ResizeObserver(fitBoard).observe(space); window.visualViewport?.addEventList
 
 /* ---------- start ---------- */
 $('#start').addEventListener('click', startGame);
+$('#home-tip').hidden = !(iOS && touch && !installed && !document.fullscreenEnabled);
 $('#intro-help').addEventListener('click', showHelp);
 $('#again').addEventListener('click', backToTitle);
 $('#bonus').addEventListener('click', startBonus);

@@ -142,11 +142,12 @@ dialog .dialog-head .btn{width:40px;margin:0}
 .ticket .btn{margin-top:14px;text-decoration:none}
 .ticket .btn[hidden]{display:none}
 /* Sharing is offered, not pushed: a quiet line under the buttons. */
-.share-link{font-size:18px;letter-spacing:.04em;color:var(--grey);text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:4px;padding:6px 10px}
-.share-link:hover,.share-link:focus-visible{color:#fff;outline:0}
+.sfida{font:inherit;background:none;border:0;cursor:pointer;font-size:18px;letter-spacing:.04em;color:var(--grey);text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:4px;padding:6px 10px}
+.sfida:hover,.sfida:focus-visible{color:#fff;outline:0}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* The way home: the whole street sways a little. */
 @keyframes sway{0%,100%{transform:scale(.96) rotate(-1.3deg) translateX(-.8%)}50%{transform:scale(.96) rotate(1.3deg) translateX(.8%)}}
 @media (prefers-reduced-motion:no-preference){.board-space.drunk canvas{animation:sway 5.5s ease-in-out infinite}}
+.home-tip{color:var(--grey);font-size:16px;line-height:1.25;text-align:center;margin:4px 0 0}.home-tip b{color:#fff;font-weight:normal}.home-tip[hidden]{display:none}
